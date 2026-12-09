@@ -193,9 +193,9 @@ Each target is built with `build_win.ps1`. Each zip contains:
 
 ### 5.3 Publishing
 
-Once the package is on Packagist (5.4), a tag pushed to the official repository is offered to users at once. Prepare the release files first, then push the tag and create the GitHub release right after it, so that the time without release files is short.
+The package is on Packagist (5.4), so a tag pushed to the official repository is offered to users at once. Prepare the release files first, then push the tag and create the GitHub release right after it, so that the time without release files is short.
 
-1. Update `PHP_CUBRID_VERSION` in `php_cubrid_version.h` and the release notes, commit, and merge the change into `develop` of <https://github.com/CUBRID/cubrid-php>.
+1. Update `PHP_CUBRID_VERSION` in `php_cubrid_version.h`, commit, and merge the change into `develop` of <https://github.com/CUBRID/cubrid-php>.
 2. Tag the commit locally (do not push it yet): `git tag <version>`.
 3. Make the release files from the tag: `script/release.sh --ref <version> --check` on Linux, and `script\release.ps1` on Windows on a checkout of the same commit. Copy all files into one `script/release` directory.
 4. Push the tag and create the GitHub release right away:
@@ -205,6 +205,8 @@ Once the package is on Packagist (5.4), a tag pushed to the official repository 
    gh release create <version> --repo CUBRID/cubrid-php --title "<version>" --notes-file <release-notes> \
        script/release/php_cubrid-<version>-*
    ```
+
+   The release notes are written only in the GitHub release (`<release-notes>` is a Markdown file); the repository has no release notes file.
 5. Check that <https://packagist.org/packages/cubrid/cubrid> shows the new version, and install it with `pie install cubrid/cubrid:<version>`.
 
 To test a release before publishing it, see [6. Testing a release with PIE](#6-testing-a-release-with-pie).
@@ -214,7 +216,7 @@ To test a release before publishing it, see [6. Testing a release with PIE](#6-t
 
 ### 5.4 Registering on Packagist (once)
 
-PIE finds packages on [Packagist](https://packagist.org). Until `cubrid/cubrid` is registered there, users must add the repository with `pie repository:add vcs https://github.com/CUBRID/cubrid-php` first.
+PIE finds packages on [Packagist](https://packagist.org). `cubrid/cubrid` is registered at <https://packagist.org/packages/cubrid/cubrid>, so users install it without `pie repository:add`. The steps below were used for the registration and are kept for reference.
 
 1. Make sure `composer.json` is on the default branch (`develop`) of <https://github.com/CUBRID/cubrid-php>. Packagist reads the package name (`cubrid/cubrid`) from it.
 2. Sign in to <https://packagist.org> with **Login with GitHub**, preferably with a GitHub account that has admin access to the repository, so that the webhook is set up automatically.
@@ -229,16 +231,15 @@ PIE finds packages on [Packagist](https://packagist.org). Until `cubrid/cubrid` 
    | Secret | the API token on the Packagist profile page |
    | Events | Just the push event |
 6. Check that the package page lists the released versions (older tags without `composer.json` are not listed), and that `pie install cubrid/cubrid` works without `pie repository:add`.
-7. Remove the `pie repository:add` step from the user documents: `build-guide.md` (4.2), `README.md` and the CUBRID manual (`api/php.rst`, `api/pdo.rst`, ko and en).
 
 After registration, an install makes only about two GitHub API requests (the release lookup and the asset download), so the GitHub API rate limit is rarely reached.
 
 ## 6. Testing a release with PIE
 
-Releases are made only on the official repository <https://github.com/CUBRID/cubrid-php>. A release can be tested with PIE as a GitHub **pre-release** of that repository before it is announced. Until the package is registered on Packagist, PIE reads it from the repository directly (`pie repository:add vcs`).
+Releases are made only on the official repository <https://github.com/CUBRID/cubrid-php>. A release can be tested with PIE as a GitHub **pre-release** of that repository before it is announced.
 
 > [!WARNING]
-> A tag pushed to the official repository is public, and once the package is on Packagist it is offered to users as soon as it is pushed. Push a tag only for a version that is ready to be released. To test before tagging, use the offline test of the source archive in 6.4.
+> A tag pushed to the official repository is public, and it is offered to users through Packagist as soon as it is pushed. Push a tag only for a version that is ready to be released. To test before tagging, use the offline test of the source archive in 6.4.
 
 ### 6.1 How PIE finds the release files
 
@@ -269,7 +270,7 @@ The asset names contain the version, so a different version needs a different `P
 
 ### 6.3 GitHub token
 
-Without authentication the GitHub API allows 60 requests per hour per IP address. A `vcs` repository (`pie repository:add vcs`) uses many requests per install, so PIE (Composer) soon stops with a `Token (hidden):` prompt.
+Without authentication the GitHub API allows 60 requests per hour per IP address. An install makes only about two GitHub API requests (the release lookup and the asset download), so a token is needed only for many installs from one IP address (CI, shared NAT); then PIE (Composer) stops with a `Token (hidden):` prompt.
 
 - Create a personal access token in the **personal** account settings (profile picture > Settings > Developer settings > Personal access tokens, <https://github.com/settings/personal-access-tokens>); organization and repository settings do not have it. A fine-grained token with "Public repositories (read-only)", or a classic token without scopes, is enough.
 - Enter it at the `Token (hidden):` prompt (stored in the global Composer `auth.json`), or pass it for the session only:
@@ -280,8 +281,6 @@ Without authentication the GitHub API allows 60 requests per hour per IP address
   ```
 - Revoke the token after the test, and remove a stored one with `composer config --global --unset github-oauth.github.com` (or delete it from `auth.json`).
 
-After the release is on Packagist, an install makes only about two GitHub API requests (the release lookup and the asset download), so users need a token only for many installs from one IP address (CI, shared NAT).
-
 ### 6.4 Testing on Linux
 
 ```
@@ -289,7 +288,6 @@ After the release is on Packagist, an install makes only about two GitHub API re
 curl -fL -o pie.phar https://github.com/php/pie/releases/latest/download/pie.phar
 sudo install -m 755 pie.phar /usr/local/bin/pie
 
-pie repository:add vcs https://github.com/CUBRID/cubrid-php         # not needed once the package is on Packagist
 pie install cubrid/cubrid:<version>                         # add --with-php-config=PATH for another PHP
 php --ri cubrid
 ```
@@ -313,7 +311,6 @@ Use the PIE executable, which contains its own PHP and needs no `php.ini` change
 ```
 Invoke-WebRequest -Uri https://github.com/php/pie/releases/latest/download/pie-Windows-X64.exe -OutFile pie.exe
 
-.\pie.exe repository:add vcs https://github.com/CUBRID/cubrid-php   # not needed once the package is on Packagist
 .\pie.exe install --with-php-path=D:\PHP\php-8.5.8-Win32-vs17-x64\php.exe cubrid/cubrid:<version>
 D:\PHP\php-8.5.8-Win32-vs17-x64\php.exe --ri cubrid
 ```
@@ -336,7 +333,6 @@ Check the result:
 
 ```
 pie uninstall cubrid/cubrid                                   # disable and remove the extension
-pie repository:remove https://github.com/CUBRID/cubrid-php
 # only when the pre-release is withdrawn (a failed release):
 gh release delete <version> --repo CUBRID/cubrid-php --cleanup-tag
 git tag -d <version>
