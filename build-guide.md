@@ -29,11 +29,12 @@ Most users do not need to build the driver: [4. Installing with PIE](#4-installi
 | GCC / G++, make | GCC 8 or later is recommended (e.g. `gcc-toolset` / `devtoolset` on RHEL-compatible systems). |
 | CMake | Used to build CCI (3.x recommended). |
 | autoconf | Required by `phpize`. |
+| ncurses development package | Required to build CCI (`find_package(Curses REQUIRED)`), e.g. `ncurses-devel` (RHEL) or `libncurses-dev` (Debian/Ubuntu). |
 | PHP development files | `phpize` and `php-config` of the target PHP, e.g. `php-devel` (RHEL) or `php8.x-dev` (Debian/Ubuntu). |
 | git | Only for building from the git repository. The release archive does not need git. |
 
-Example (RHEL-compatible): `dnf install gcc gcc-c++ make cmake autoconf php-devel`\
-Example (Debian/Ubuntu): `apt install build-essential cmake autoconf php8.4-dev`
+Example (RHEL-compatible): `dnf install gcc gcc-c++ make cmake autoconf php-devel ncurses-devel`\
+Example (Debian/Ubuntu): `apt install build-essential cmake autoconf php8.4-dev libncurses-dev`
 
 ### 2.2 Getting the source
 
@@ -134,7 +135,7 @@ CCI is built once with CMake as `cascci.dll` (`build_win\cci`) and shared by all
 
 ## 4. Installing with PIE
 
-[PIE](https://github.com/php/pie) (PHP Installer for Extensions) installs the driver from [GitHub Releases](https://github.com/CUBRID/cubrid-php/releases) and enables it in `php.ini`. On Linux it downloads the source archive (`php_cubrid-<version>-src.tgz`) and builds it; on Windows it downloads the prebuilt binary that matches the PHP version and thread safety (NTS/TS).
+[PIE](https://github.com/php/pie) (PHP Installer for Extensions) finds the package `cubrid/cubrid` on [Packagist](https://packagist.org/packages/cubrid/cubrid), installs the driver from [GitHub Releases](https://github.com/CUBRID/cubrid-php/releases) and enables it in `php.ini`. On Linux it downloads the source archive (`php_cubrid-<version>-src.tgz`) and builds it; on Windows it downloads the prebuilt binary that matches the PHP version and thread safety (NTS/TS).
 
 ### 4.1 Installing PIE
 
@@ -159,25 +160,7 @@ extension=openssl
 extension=zip
 ```
 
-### 4.2 Adding the CUBRID repository
-
-The driver is installed from the official GitHub repository <https://github.com/CUBRID/cubrid-php>. Add it to PIE once before the first install:
-
-```
-# Linux
-pie repository:add vcs https://github.com/CUBRID/cubrid-php
-pie repository:add --with-php-config=/path/to/php-config vcs https://github.com/CUBRID/cubrid-php    # another PHP installation
-
-# Windows
-.\pie.exe repository:add --with-php-path=C:\php\php.exe vcs https://github.com/CUBRID/cubrid-php
-
-# check
-pie repository:list
-```
-
-PIE keeps the repositories per PHP installation, so add the repository for each PHP installation that the driver is installed into, with the same `--with-php-config` / `--with-php-path` option as the install command.
-
-### 4.3 Installing on Linux
+### 4.2 Installing on Linux
 
 The driver is built from source, so the build tools of [2.1 Requirements](#21-requirements) are needed (git is not).
 
@@ -201,7 +184,7 @@ pie repository:add path $PWD/php_cubrid-<version>-src
 pie install cubrid/cubrid:*@dev
 ```
 
-### 4.4 Installing on Windows
+### 4.3 Installing on Windows
 
 ```
 .\pie.exe install --with-php-path=C:\php\php.exe cubrid/cubrid
@@ -214,20 +197,19 @@ C:\php\php.exe --ri cubrid
 - Installed files: `ext\php_cubrid.dll`, `cascci.dll` next to `php.exe`, `extras\cubrid\LICENSE`, and `extension=cubrid` in `php.ini`.
 - If the module does not load, check that `cascci.dll` is next to `php.exe` and that the Microsoft Visual C++ 2015-2022 Redistributable (x64) is installed.
 
-### 4.5 Uninstalling
+### 4.4 Uninstalling
 
 ```
 pie uninstall cubrid/cubrid
-pie repository:remove https://github.com/CUBRID/cubrid-php         # when the repository is not needed any more
 ```
 
 PIE disables the extension and removes the module. On Windows, `cascci.dll` next to `php.exe` may have to be removed by hand when no other CUBRID driver uses it.
 
-### 4.6 Troubleshooting
+### 4.5 Troubleshooting
 
 | Message | Cause and solution |
 |---|---|
-| `Unable to find an installable package cubrid/cubrid ...` | The CUBRID repository is not added for this PHP installation ([4.2](#42-adding-the-cubrid-repository)), or no release supports this PHP version. |
+| `Unable to find an installable package cubrid/cubrid ...` | No release supports this PHP version, or packagist.org cannot be reached. Check the supported platforms in [1. Overview](#1-overview). |
 | `Could not find release asset for cubrid/cubrid named one of "..."` / `Windows archive with prebuilt extension ... was not attached on release ...` | No package for this PHP version or thread safety. Check the supported platforms in [1. Overview](#1-overview). |
 | `PIE requires the "openssl" extension, but it is not loaded` | Enable `openssl` (and `zip`) for the PHP that runs `pie.phar`, or use `pie-Windows-X64.exe`. |
 | `Unable to load dynamic library 'openssl' (tried: C:\php\ext\...)` | `extension_dir` is not set, so the built-in default `C:\php\ext` is used. Set an absolute `extension_dir`. |
