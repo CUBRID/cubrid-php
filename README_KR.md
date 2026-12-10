@@ -8,7 +8,7 @@ CUBRID CCI 라이브러리가 포함되어 있으며(`cci-src` 서브모듈) 드
 클라이언트에 CUBRID를 설치할 필요가 없습니다.
 
 11.3.0.0001 버전부터는 아래 표의 PHP 버전만 지원합니다.
-PHP 7.4, 7.1, 5.6을 사용하려면 이전 버전의 드라이버를 사용해야 합니다.
+PHP 7.4, 7.1, 5.6을 사용하려면 11.2 버전의 드라이버를 사용해야 합니다.
 
 지원 플랫폼
 -----------
@@ -36,8 +36,8 @@ pie install cubrid/cubrid
 pie install cubrid/cubrid:<version>     # 특정 버전
 ```
 
-Linux에서는 확장 모듈을 소스에서 빌드하므로 컴파일러, CMake, autoconf와 PHP
-개발 파일(`phpize`)이 필요합니다. 예: `dnf install gcc gcc-c++ make cmake autoconf php-devel`.
+Linux에서는 확장 모듈을 소스에서 빌드하므로 컴파일러, CMake, autoconf, PHP
+개발 파일(`phpize`)과 ncurses 개발 패키지가 필요합니다. 예: `dnf install gcc gcc-c++ make cmake autoconf php-devel ncurses-devel`.
 
 ### 소스 패키지로 설치 (Linux)
 

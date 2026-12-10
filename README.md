@@ -8,7 +8,7 @@ The CUBRID CCI library is included (`cci-src` submodule) and built together with
 so CUBRID does not need to be installed on the client.
 
 Starting with version 11.3.0.0001, the driver supports only the PHP versions listed below.
-To use PHP 7.4, 7.1 or 5.6, use an earlier version of the driver.
+To use PHP 7.4, 7.1 or 5.6, use version 11.2 of the driver.
 
 Supported platforms
 -------------------
@@ -36,8 +36,8 @@ pie install cubrid/cubrid
 pie install cubrid/cubrid:<version>     # a specific version
 ```
 
-On Linux the extension is built from source, so a compiler, CMake, autoconf and the PHP
-development files (`phpize`) are required, e.g. `dnf install gcc gcc-c++ make cmake autoconf php-devel`.
+On Linux the extension is built from source, so a compiler, CMake, autoconf, the PHP
+development files (`phpize`) and the ncurses development package are required, e.g. `dnf install gcc gcc-c++ make cmake autoconf php-devel ncurses-devel`.
 
 ### From the source package (Linux)
 

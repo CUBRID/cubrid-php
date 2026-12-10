@@ -29,11 +29,12 @@ Most users do not need to build the driver: [4. Installing with PIE](#4-installi
 | GCC / G++, make | GCC 8 or later is recommended (e.g. `gcc-toolset` / `devtoolset` on RHEL-compatible systems). |
 | CMake | Used to build CCI (3.x recommended). |
 | autoconf | Required by `phpize`. |
+| ncurses development package | Required to build CCI (`find_package(Curses REQUIRED)`), e.g. `ncurses-devel` (RHEL) or `libncurses-dev` (Debian/Ubuntu). |
 | PHP development files | `phpize` and `php-config` of the target PHP, e.g. `php-devel` (RHEL) or `php8.x-dev` (Debian/Ubuntu). |
 | git | Only for building from the git repository. The release archive does not need git. |
 
-Example (RHEL-compatible): `dnf install gcc gcc-c++ make cmake autoconf php-devel`\
-Example (Debian/Ubuntu): `apt install build-essential cmake autoconf php8.4-dev`
+Example (RHEL-compatible): `dnf install gcc gcc-c++ make cmake autoconf php-devel ncurses-devel`\
+Example (Debian/Ubuntu): `apt install build-essential cmake autoconf php8.4-dev libncurses-dev`
 
 ### 2.2 Getting the source
 
